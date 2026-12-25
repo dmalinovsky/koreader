@@ -2020,6 +2020,9 @@ function ReaderFooter:loadPreset(preset)
     G_reader_settings:saveSetting("reader_footer_custom_text", preset.reader_footer_custom_text)
     G_reader_settings:saveSetting("reader_footer_custom_text_repetitions", preset.reader_footer_custom_text_repetitions)
     self.settings = G_reader_settings:readSetting("footer")
+    self.height = Screen:scaleBySize(self.settings.container_height)
+    self.bottom_padding = Screen:scaleBySize(self.settings.container_bottom_padding)
+    self.reclaim_height = self.settings.reclaim_height
     self:set_mode_index()
     self:set_has_no_mode()
     self.custom_text = preset.reader_footer_custom_text
