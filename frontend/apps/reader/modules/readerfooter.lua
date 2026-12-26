@@ -2671,11 +2671,13 @@ function ReaderFooter:refreshFooter(refresh, signal)
     -- We *do* need to ensure we at least re-compute the footer layout, though, especially when going from visible to invisible...
     self:onUpdateFooter(refresh and not signal, refresh and signal)
     if signal then
+        self.visibility_change = nil
         if self.ui.document.provider == "crengine" then
             -- This will ultimately trigger an UpdatePos, hence a ReaderUI repaint.
             self.ui:handleEvent(Event:new("SetPageBottomMargin", self.ui.document.configurable.b_page_margin))
         else
-            -- No fancy chain of events outside of CRe, just ask for a ReaderUI repaint ourselves ;).
+            -- Recalculate page area if footer height, visibility, or reclaim_height changed, then repaint.
+            self.ui:handleEvent(Event:new("ReaderFooterVisibilityChange", true))
             UIManager:setDirty(self.view.dialog, "partial")
         end
     end

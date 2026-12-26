@@ -1062,17 +1062,17 @@ function ReaderView:onTogglePageChangeAnimation()
     G_reader_settings:flipNilOrFalse("swipe_animations")
 end
 
-function ReaderView:onReaderFooterVisibilityChange()
+function ReaderView:onReaderFooterVisibilityChange(force)
     -- Don't bother ReaderRolling with this nonsense, the footer's height is NOT handled via visible_area there ;)
     if self.ui.paging and self.state.page then
-        -- We don't need to do anything if reclaim is enabled ;).
-        if not self.footer.settings.reclaim_height then
+        -- We don't need to do anything if reclaim is enabled (unless forced, e.g. reclaim_height changed) ;).
+        if force or not self.footer.settings.reclaim_height then
             -- NOTE: Without reclaim, toggling the footer affects the available area,
             --       so we need to recompute the full layout.
             -- NOTE: ReaderView:recalculate will snap visible_area to page_area edges (depending on zoom direction).
             --       We don't actually want to move here, so save & restore our current visible_area *coordinates*...
-            local x, y = self.visible_area.x, self.visible_area.y
-            self.ui:handleEvent(Event:new("SetDimensions", Screen:getSize()))
+            local x, y, old_h = self.visible_area.x, self.visible_area.y, self.visible_area.h
+            self.ui.zooming:setZoom()
             self.visible_area.x = x
             self.visible_area.y = y
             if not self.page_scroll then
@@ -1088,11 +1088,7 @@ function ReaderView:onReaderFooterVisibilityChange()
                 local bottom_page = self.page_states[#self.page_states]
                 -- Not sure if this can ever be `nil`...
                 if bottom_page then
-                    if self.footer_visible then
-                        bottom_page.visible_area.h = bottom_page.visible_area.h - self.footer:getHeight()
-                    else
-                        bottom_page.visible_area.h = bottom_page.visible_area.h + self.footer:getHeight()
-                    end
+                    bottom_page.visible_area.h = bottom_page.visible_area.h + (self.visible_area.h - old_h)
                 end
             end
         end
